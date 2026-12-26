@@ -1,1 +1,21 @@
-{"author":"Daniel Young, D. Young & Co.","dependencies":{"@dimforge/rapier2d-compat":"^0.21.0"},"description":"A build-a-machine physics sandbox with a lab companion. Deterministic Rapier simulation, optional local Ollama diary.","keywords":["physics","sandbox","rapier","ollama","game"],"name":"pocket-physics-lab","scripts":{"start":"python3 -m http.server 8080","test":"node test/sim-smoke.mjs"},"type":"module","version":"0.1.0"}
+{
+  "author": "Daniel Young, D. Young & Co.",
+  "dependencies": {
+    "@dimforge/rapier2d-compat": "^0.21.0"
+  },
+  "description": "Build-a-machine physics sandbox plus an evolution lab of little node-and-muscle guys learning to walk and fly. Deterministic simulation, optional local Ollama diary.",
+  "keywords": [
+    "physics",
+    "sandbox",
+    "rapier",
+    "ollama",
+    "game"
+  ],
+  "name": "pocket-physics-lab",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node test/sim-smoke.mjs && node test/evolution-smoke.mjs"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}

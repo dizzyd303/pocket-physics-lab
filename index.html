@@ -146,6 +146,17 @@
     border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12.5px;
   }
   .small { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .tabs { display: flex; gap: 6px; }
+  select, .toolbar input[type="number"] {
+    background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 7px;
+    padding: 7px 8px; font-size: 13px;
+  }
+  .toolbar label { font-size: 12px; color: var(--muted); }
+  .toolbar input[type="range"] { width: 90px; accent-color: var(--accent); }
+  #evoGraph { width: 100%; height: 92px; display: block; }
+  .graphWrap { border-top: 1px solid var(--line); padding: 6px 10px 2px; }
+  .graphWrap .glabel { font-size: 11px; color: var(--muted); }
 </style>
 <script type="importmap">
 {
@@ -158,11 +169,15 @@
 <body>
 <header>
   <h1>Pocket Physics Lab</h1>
-  <span class="job">Job: get the crate across the gap</span>
+  <span class="job" id="jobLabel">Job: get the crate across the gap</span>
+  <nav class="tabs">
+    <button id="tabMachines" class="active">Machines</button>
+    <button id="tabEvolution">Evolution</button>
+  </nav>
   <span class="status" id="status">Loading physics engine...</span>
 </header>
 <main>
-  <section class="stage">
+  <section class="stage" id="machineStage">
     <canvas id="game" width="1180" height="560"></canvas>
     <div class="toolbar">
       <div class="group" id="tray"></div>
@@ -184,6 +199,61 @@
       Build mode: pick a part, click the workshop to place it, drag to move, Q/E rotates.
       Beam ends pin to nearby parts and to platform tops when you press Run.
       Wheels and motor wheels pin to a beam they overlap.
+    </div>
+  </section>
+
+  <section class="stage" id="evoStage" hidden>
+    <canvas id="evoGame" width="1180" height="560"></canvas>
+    <div class="toolbar">
+      <div class="group">
+        <label>Task
+          <select id="evoTask">
+            <option value="walk">Walk</option>
+            <option value="fly">Fly</option>
+          </select>
+        </label>
+        <label>Body plan
+          <select id="evoPreset">
+            <option value="random">Random guys</option>
+            <option value="worm">Worm</option>
+            <option value="tripod">Tripod</option>
+            <option value="quadruped">Quadruped</option>
+            <option value="bird">Bird</option>
+          </select>
+        </label>
+        <button id="evoReset">New population</button>
+      </div>
+      <div class="sep"></div>
+      <div class="group">
+        <button id="evoRun" class="primary">Run generations</button>
+        <button id="evoFast">Fast-forward 10 gens</button>
+        <label>Speed
+          <select id="evoSpeed">
+            <option value="1">1x</option>
+            <option value="4" selected>4x</option>
+            <option value="16">16x</option>
+          </select>
+        </label>
+        <label>Mutation
+          <input type="range" id="evoMutation" min="2" max="45" value="18" />
+        </label>
+      </div>
+      <div class="sep"></div>
+      <div class="group">
+        <button id="evoEdit">Draw your guy</button>
+        <button id="evoSeed" disabled>Seed population from him</button>
+        <button id="evoExport">Export champion</button>
+      </div>
+    </div>
+    <div class="graphWrap">
+      <div class="glabel" id="evoStats">Generation 0. Best and average fitness per generation.</div>
+      <canvas id="evoGraph" width="1160" height="92"></canvas>
+    </div>
+    <div class="hint" id="evoHint">
+      Forty little guys, same task, nobody programmed a walk. Muscles contract on rhythms
+      written in each genome. The ones that travel farthest breed the next generation.
+      Draw your guy: click empty space to add a node, click two nodes to connect a muscle,
+      drag nodes to shape him, then seed the population from him.
     </div>
   </section>
   <aside>
@@ -213,8 +283,9 @@
     <h2>Lab diary</h2>
     <div class="diary" id="diary"><div class="empty">No runs yet. The diary writes itself from measured run facts.</div></div>
     <div class="small">
-      Physics runs in a deterministic Rapier simulation. The companion only
-      explains measured facts from the run log. No model is required to play.
+      Machines run in a deterministic Rapier simulation. Evolution runs a
+      seeded verlet solver. The companion only explains measured facts.
+      No model is required to play.
     </div>
   </aside>
 </main>

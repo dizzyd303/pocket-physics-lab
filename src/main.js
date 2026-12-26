@@ -2,6 +2,7 @@ import RAPIER from "rapier";
 import { PART_TYPES, JOB, SAVE_VERSION, starterBuild } from "./parts.js";
 import { Simulation, STEP_DT } from "./sim.js";
 import { templateDiary, moodFor, askOllama } from "./companion.js";
+import { initEvolution } from "./evolution-ui.js";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -525,6 +526,50 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
+
+function addDiaryEntry(text, via = null) {
+  diary.unshift({
+    at: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+    text,
+    via,
+  });
+  saveDiary();
+  renderDiary();
+}
+
+// ----- mode tabs -----
+const evolution = initEvolution({
+  say,
+  addDiary: (text) => addDiaryEntry(text),
+  setStatus: (text) => {
+    statusEl.textContent = text;
+  },
+});
+const tabMachines = document.getElementById("tabMachines");
+const tabEvolution = document.getElementById("tabEvolution");
+const machineStage = document.getElementById("machineStage");
+const evoStage = document.getElementById("evoStage");
+const jobLabel = document.getElementById("jobLabel");
+tabMachines.addEventListener("click", () => {
+  tabMachines.classList.add("active");
+  tabEvolution.classList.remove("active");
+  machineStage.hidden = false;
+  evoStage.hidden = true;
+  jobLabel.textContent = "Job: get the crate across the gap";
+  evolution.hide();
+  statusEl.textContent = mode === "build" ? "Build mode" : "Machine run";
+});
+tabEvolution.addEventListener("click", () => {
+  tabEvolution.classList.add("active");
+  tabMachines.classList.remove("active");
+  machineStage.hidden = true;
+  evoStage.hidden = false;
+  jobLabel.textContent = "Evolution lab: breed little guys that walk, then fly";
+  evolution.show();
+  say(
+    "Evolution lab. Forty little guys, muscles on rhythms, selection does the teaching. Pick Walk or Fly, press Run generations, or draw your own guy first."
+  );
+});
 
 renderDiary();
 RAPIER.init().then(() => {

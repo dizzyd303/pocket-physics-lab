@@ -9,6 +9,12 @@ suggests the next experiment.
 First job: get the crate across the gap. The starter bridge is missing
 its middle on purpose.
 
+Second mode, the Evolution lab: forty little node-and-muscle guys try
+to walk, then fly. Nobody programs a gait. Each creature's genome
+carries its body shape and the rhythm of every muscle, the ones that
+travel farthest breed the next generation, and shapes nobody designed
+start crawling, hopping, and flapping their way across the track.
+
 ## Run it
 
 ```bash
@@ -31,6 +37,22 @@ works. There is no build step.
 - Space or the Nudge button shoves the crate. Reverse motors flips
   motor wheel direction mid-run.
 - Builds and diary entries save in your browser automatically.
+
+## Evolution lab
+
+- Pick a task, Walk or Fly, and a body plan, or start from random guys.
+- Run generations live at 1x, 4x, or 16x, or fast-forward 10
+  generations headless. The graph tracks best and average fitness.
+- Mutation slider controls how wild the kids get.
+- Draw your guy: click empty space to add nodes, click two nodes to
+  connect or remove a muscle, drag nodes to shape him, then seed the
+  whole population from your design and see if his kids improve on him.
+- Export champion downloads the best genome as JSON. Send him to a
+  friend and see whose guy wins.
+- Walk fitness is distance in 8 seconds. Fly fitness is distance plus
+  height and airtime, with a simple aero model: link segments push
+  against the air crossing them, so flapping makes lift and gliding
+  makes drag. Crude, honest, and selection can work with it.
 
 ## The companion and Ollama (optional)
 
@@ -62,8 +84,12 @@ in without a rewrite:
   writing to the same event log.
 - `src/companion.js` turns run summaries into diary entries, by
   template or by local Ollama. It only speaks from measured facts.
-- `src/main.js` is rendering and input. Saves carry a version number
-  so old builds keep loading as systems are added.
+- `src/evolution.js` is the creature solver and breeding: seeded
+  random, fixed timestep verlet physics, tournament selection,
+  crossover, mutation. `src/evolution-ui.js` draws the population,
+  the fitness graph, and the creature editor.
+- `src/main.js` is rendering and input for Machines mode. Saves carry
+  a version number so old builds keep loading as systems are added.
 
 Stress is measured as joint stretch under load, as a percentage of the
 snap limit. It is a readable proxy for load, not a full finite-element
@@ -75,9 +101,10 @@ model, and the game says so.
 npm test
 ```
 
-Headless simulation checks: the starter bridge fails, a completed
-bridge reaches the goal, an overloaded cantilever snaps a joint, and
-the same build reruns to the identical summary.
+Headless checks: the starter bridge fails, a completed bridge reaches
+the goal, an overloaded cantilever snaps a joint, the same build
+reruns identically, evolution improves best fitness on both walk and
+fly over 30 generations, and a seeded evolution replays identically.
 
 ## Roadmap
 
