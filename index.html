@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pocket Physics Lab</title>
+<style>
+  :root {
+    --bg: #14171c;
+    --panel: #1e232c;
+    --panel2: #262d39;
+    --text: #e8e4da;
+    --muted: #9aa3b2;
+    --accent: #e0a458;
+    --good: #7fb069;
+    --bad: #d1604f;
+    --line: #333c4b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 10px 16px 4px;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: 0.02em; }
+  header .job { color: var(--accent); font-size: 14px; }
+  header .status { color: var(--muted); font-size: 13px; margin-left: auto; }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 12px;
+    padding: 8px 16px 16px;
+  }
+  @media (max-width: 860px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+  }
+  .stage {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid var(--line);
+    align-items: center;
+  }
+  .toolbar .group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .toolbar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
+  button {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 7px 11px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.active { background: var(--accent); color: #1a1409; border-color: var(--accent); font-weight: 600; }
+  button.primary { background: var(--good); color: #10160c; border-color: var(--good); font-weight: 700; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .hint { color: var(--muted); font-size: 12px; padding: 0 10px 10px; }
+  aside {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .companion { display: flex; gap: 12px; align-items: center; }
+  .face {
+    width: 64px; height: 64px; flex: 0 0 64px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #3a4658, #232b38);
+    border: 1px solid var(--line);
+    position: relative;
+  }
+  .face .eye {
+    position: absolute; top: 24px; width: 10px; height: 10px;
+    border-radius: 50%; background: var(--accent);
+  }
+  .face .eye.left { left: 16px; }
+  .face .eye.right { right: 16px; }
+  .face .mouth {
+    position: absolute; left: 50%; bottom: 14px; width: 22px; height: 10px;
+    transform: translateX(-50%);
+    border-bottom: 3px solid var(--accent);
+    border-radius: 50%;
+  }
+  .face[data-mood="proud"] .mouth { height: 14px; }
+  .face[data-mood="worried"] .mouth, .face[data-mood="alarmed"] .mouth {
+    border-bottom: none; border-top: 3px solid var(--accent); bottom: 8px;
+  }
+  .face[data-mood="alarmed"] .eye { background: var(--bad); }
+  .face[data-mood="thinking"] .eye.right { height: 3px; border-radius: 2px; top: 28px; }
+  .companion input {
+    background: transparent; border: none; color: var(--text);
+    font-size: 17px; font-weight: 700; width: 150px; padding: 0;
+  }
+  .companion .mood { color: var(--muted); font-size: 12px; }
+  .speech {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    min-height: 58px;
+  }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 0; }
+  .diary {
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: 320px; padding-right: 2px;
+  }
+  .diary .entry {
+    background: var(--panel2);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px; line-height: 1.45;
+  }
+  .diary .entry .meta { color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+  .diary .empty { color: var(--muted); font-size: 13px; }
+  .ollama { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ollama label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 2px; }
+  .ollama input {
+    width: 100%; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12.5px;
+  }
+  .small { font-size: 12px; color: var(--muted); line-height: 1.45; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "rapier": "./node_modules/@dimforge/rapier2d-compat/dist/rapier.mjs"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <h1>Pocket Physics Lab</h1>
+  <span class="job">Job: get the crate across the gap</span>
+  <span class="status" id="status">Loading physics engine...</span>
+</header>
+<main>
+  <section class="stage">
+    <canvas id="game" width="1180" height="560"></canvas>
+    <div class="toolbar">
+      <div class="group" id="tray"></div>
+      <div class="sep"></div>
+      <div class="group">
+        <button id="ropeBtn" title="Click two parts to tie a rope between them">Rope</button>
+        <button id="rotateBtn" title="Rotate selected part (Q / E)">Rotate</button>
+        <button id="deleteBtn" title="Delete selected part (Del)">Delete</button>
+        <button id="clearBtn">Clear</button>
+      </div>
+      <div class="sep"></div>
+      <div class="group">
+        <button id="runBtn" class="primary">Run</button>
+        <button id="nudgeBtn" disabled title="Shove the crate (Space)">Nudge crate</button>
+        <button id="motorBtn" disabled>Reverse motors</button>
+      </div>
+    </div>
+    <div class="hint" id="hint">
+      Build mode: pick a part, click the workshop to place it, drag to move, Q/E rotates.
+      Beam ends pin to nearby parts and to platform tops when you press Run.
+      Wheels and motor wheels pin to a beam they overlap.
+    </div>
+  </section>
+  <aside>
+    <div class="companion">
+      <div class="face" id="face" data-mood="curious">
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div class="mouth"></div>
+      </div>
+      <div>
+        <input id="companionName" value="Pip" maxlength="24" aria-label="Companion name" />
+        <div class="mood" id="moodLabel">lab companion, curious</div>
+      </div>
+    </div>
+    <div class="speech" id="speech">The bridge is missing its middle. Add a beam, press Run, and we will see what the numbers say.</div>
+    <button id="askBtn" disabled>Ask companion (local Ollama)</button>
+    <div class="ollama">
+      <div>
+        <label for="ollamaModel">Ollama model</label>
+        <input id="ollamaModel" value="qwen3:1.7b" />
+      </div>
+      <div>
+        <label for="ollamaEndpoint">Endpoint</label>
+        <input id="ollamaEndpoint" value="http://localhost:11434" />
+      </div>
+    </div>
+    <h2>Lab diary</h2>
+    <div class="diary" id="diary"><div class="empty">No runs yet. The diary writes itself from measured run facts.</div></div>
+    <div class="small">
+      Physics runs in a deterministic Rapier simulation. The companion only
+      explains measured facts from the run log. No model is required to play.
+    </div>
+  </aside>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
