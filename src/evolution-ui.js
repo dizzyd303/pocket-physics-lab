@@ -38,7 +38,7 @@ export function initEvolution({ say, addDiary, setStatus }) {
   let downPos = null;
   let lastDiaryGen = -10;
 
-  function newPopulation() {
+  function newPopulation(quiet = false) {
     evo = new Evolution({
       task: taskSel.value,
       preset: presetSel.value,
@@ -49,7 +49,7 @@ export function initEvolution({ say, addDiary, setStatus }) {
     startLiveGeneration();
     drawGraph();
     updateStats();
-    say(
+    if (!quiet) say(
       taskSel.value === "fly"
         ? "Forty little guys, dropped in the air. Fitness is distance, height, and airtime. Watch who figures out flapping."
         : "Forty little guys, flat ground, eight seconds each. Fitness is distance traveled. Nobody told them how to walk."
@@ -392,9 +392,9 @@ export function initEvolution({ say, addDiary, setStatus }) {
       "thinking"
     );
   });
-  document.getElementById("evoReset").addEventListener("click", newPopulation);
-  taskSel.addEventListener("change", newPopulation);
-  presetSel.addEventListener("change", newPopulation);
+  document.getElementById("evoReset").addEventListener("click", () => newPopulation());
+  taskSel.addEventListener("change", () => newPopulation());
+  presetSel.addEventListener("change", () => newPopulation());
   mutationInput.addEventListener("input", () => {
     evo.mutationRate = Number(mutationInput.value) / 100;
   });
@@ -468,7 +468,7 @@ export function initEvolution({ say, addDiary, setStatus }) {
     requestAnimationFrame(frame);
   }
 
-  newPopulation();
+  newPopulation(true);
   requestAnimationFrame(frame);
 
   return {
